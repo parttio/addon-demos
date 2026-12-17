@@ -25,7 +25,9 @@ public class DefaultLayout extends MainLayout {
         String name = content.getClass().getName();
         viewSource.setHref(baseSourceUrl.formatted(name.replace(".", "/")));
         String addonId = content.getClass().getAnnotation(Addon.class).value();
-        viewAddon.setHref("https://vaadin.com/directory/component/%s".formatted(addonId));
+        // add-ons not (yet) in the Directory can point to e.g. their GitHub page
+        viewAddon.setHref(addonId.startsWith("https://") ? addonId
+                : "https://vaadin.com/directory/component/%s".formatted(addonId));
         if(!viewSource.isAttached()) {
             HorizontalLayout links = new HorizontalLayout(viewSource, viewAddon);
             links.getStyle().setPosition(Style.Position.ABSOLUTE);

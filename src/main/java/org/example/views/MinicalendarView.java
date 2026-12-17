@@ -73,7 +73,7 @@ public class MinicalendarView extends VerticalLayout {
             }
             
             .minicalendar .day.funky {
-                color: var(--lumo-primary-contrast-color);
+                color: var(--aura-accent-contrast-color);
                 -webkit-animation-duration: 1s;
                 animation-duration: 1s;
                 -webkit-animation-fill-mode: both;

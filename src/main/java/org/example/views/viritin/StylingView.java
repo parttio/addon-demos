@@ -14,7 +14,7 @@ import org.vaadin.firitin.appframework.MenuItem;
 import org.vaadin.firitin.components.button.DefaultButton;
 import org.vaadin.firitin.components.orderedlayout.VVerticalLayout;
 import org.vaadin.firitin.util.VStyle;
-import org.vaadin.firitin.util.style.LumoProps;
+import org.vaadin.firitin.util.style.AuraProps;
 
 @Route(layout = DefaultLayout.class)
 @MenuItem(icon = VaadinIcon.PICTURE, parent = ViritinMenuGroup.class)
@@ -46,13 +46,13 @@ public class StylingView extends VVerticalLayout {
 
 
 
-        add(new H2("Lumo properties"));
+        add(new H2("Aura properties"));
 
-        // Below, within a div element, we re-define primary color to pink,
+        // Below, within a div element, we re-define accent color to dark magenta,
         // which overrides the default blue color of a primary button.
         add(new Div() {{
-            LumoProps.PRIMARY_COLOR.define(this, NamedColor.DARKMAGENTA.name());
-            add(new DefaultButton("I'm primary button with PINK derived from LumoProps"));
+            AuraProps.ACCENT_COLOR.define(this, NamedColor.DARKMAGENTA.name());
+            add(new DefaultButton("I'm primary button with DARKMAGENTA accent derived from AuraProps"));
 
         }});
 

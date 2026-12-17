@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.0</version>
+        <version>4.2.0</version>
         <relativePath /> <!-- lookup parent from repository -->
     </parent>
 
@@ -19,8 +19,8 @@
         <java.version>21</java.version>
         <maven.compiler.release>21</maven.compiler.release>
         <project.tests.exclude>IntegrationTest</project.tests.exclude>
-        <vaadin.version>25.2.0-rc1</vaadin.version>
-        <spring-ai.version>2.0.0</spring-ai.version>
+        <vaadin.version>25.4.0</vaadin.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
     </properties>
 
     <dependencyManagement>
@@ -68,17 +68,31 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Playwright helpers for Vaadin, used by the smoke test -->
+        <dependency>
+            <groupId>in.virit</groupId>
+            <artifactId>mopo</artifactId>
+            <version>0.0.8</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.microsoft.playwright</groupId>
+            <artifactId>playwright</artifactId>
+            <version>1.66.0</version>
+            <scope>test</scope>
+        </dependency>
+
         <dependency>
             <groupId>commons-beanutils</groupId>
             <artifactId>commons-beanutils</artifactId>
-            <version>1.9.4</version>
+            <version>1.11.0</version>
         </dependency>
 
         <!-- Add-ons -->
         <dependency>
             <groupId>in.virit</groupId>
             <artifactId>svg-visualizations</artifactId>
-            <version>1.0.0</version>
+            <version>1.2.0</version>
         </dependency>
         <dependency>
             <groupId>org.parttio</groupId>
@@ -88,19 +102,19 @@
         <dependency>
             <groupId>org.parttio</groupId>
             <artifactId>maplibre</artifactId>
-            <version>2.0.0</version>
+            <version>2.1.1</version>
         </dependency>
 
         <dependency>
             <groupId>org.parttio</groupId>
             <artifactId>colorful</artifactId>
-            <version>2.0.0</version>
+            <version>2.0.1</version>
         </dependency>
 
         <dependency>
             <groupId>org.parttio</groupId>
             <artifactId>hugerte-for-flow</artifactId>
-            <version>2.0.1</version>
+            <version>2.3.0</version>
 	      </dependency>
 
         <dependency>
@@ -112,19 +126,26 @@
         <dependency>
             <groupId>org.vaadin.addons.minicalendar</groupId>
             <artifactId>addon</artifactId>
-            <version>1.4.0</version>
+            <version>1.6.0</version>
         </dependency>
 
         <dependency>
             <groupId>in.virit</groupId>
             <artifactId>viritin</artifactId>
-            <version>3.6.0</version>
+            <version>3.10.1</version>
+        </dependency>
+
+        <dependency>
+            <!-- Not yet released, from the Central snapshot repository -->
+            <groupId>in.virit</groupId>
+            <artifactId>bottom-sheet</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
         </dependency>
 
         <dependency>
             <groupId>software.xdev</groupId>
             <artifactId>vaadin-date-range-picker</artifactId>
-            <version>4.2.2</version>
+            <version>5.0.1</version>
         </dependency>
 
         <!--
@@ -152,6 +173,13 @@
             <id>Vaadin Directory</id>
             <url>https://maven.vaadin.com/vaadin-addons</url>
         </repository>
+        <!-- Snapshot builds of add-ons not yet released, e.g. bottom-sheet -->
+        <repository>
+            <id>central-snapshots</id>
+            <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+            <releases><enabled>false</enabled></releases>
+            <snapshots><enabled>true</enabled></snapshots>
+        </repository>
         <repository>
             <id>maven_central</id>
             <name>Maven Central</name>
@@ -177,6 +205,16 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <plugin>
+                <!-- Browser tests (*IntegrationTest) run only with -PallTests -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>**/*${project.tests.exclude}.java</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
@@ -184,7 +222,8 @@
         <profile>
             <id>allTests</id>
             <properties>
-                <project.tests.exclude></project.tests.exclude>
+                <!-- matches no test class, so all tests run -->
+                <project.tests.exclude>NothingExcluded</project.tests.exclude>
             </properties>
         </profile>
     </profiles>

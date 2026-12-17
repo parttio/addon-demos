@@ -10,7 +10,8 @@ import java.lang.annotation.Target;
 public @interface Addon {
 
     /**
-     * @return The unifying url of the add-on in the Directory
+     * @return The unifying url of the add-on in the Directory, or a full
+     * https URL for add-ons not yet published in the Directory
      */
     String value();
 

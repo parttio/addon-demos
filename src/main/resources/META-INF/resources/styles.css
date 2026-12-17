@@ -1,0 +1,54 @@
+/*
+ * Application styles, loaded after Aura (see Application.java).
+ * Colour scheme: warm "outdoor map" palette – off-white paper background,
+ * forest green accent, terracotta highlight and serif headings.
+ */
+html {
+  /* Backgrounds */
+  --aura-background-color-light: oklch(0.975 0.008 80);  /* warm off-white, ~#faf6f0 */
+  --aura-background-color-dark: oklch(0.22 0.012 70);    /* warm dark brown */
+
+  /* Accent: forest green (lighter variant for dark mode) */
+  --aura-accent-color-light: oklch(0.47 0.075 150);      /* ~#3d6b46 */
+  --aura-accent-color-dark: oklch(0.74 0.09 150);
+
+  /* Earthy versions of the semantic palette */
+  --aura-green: oklch(0.47 0.075 150);
+  --aura-orange: oklch(0.6 0.15 42);                     /* terracotta, ~#c4562f */
+  --aura-red: oklch(0.47 0.14 30);                       /* brick red, ~#8f2b1e */
+
+  /* Warm neutrals (text, borders, surfaces) */
+  --aura-neutral-light: oklch(0.25 0.015 60);
+  --aura-neutral-dark: oklch(0.96 0.01 80);
+
+  --aura-base-radius: 4;
+
+  /* Background of small "stat tiles", e.g. in the bottom sheet demos */
+  --app-tile-color: light-dark(oklch(0.935 0.012 80), oklch(0.3 0.012 70));
+}
+
+h1, h2, h3 {
+  font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-weight: 700;
+}
+
+vaadin-app-layout::part(drawer) {
+  z-index: 3 !important; /* tinymce uses 2 */
+}
+
+vaadin-scroller[slot="drawer"] {
+  padding: var(--vaadin-padding-s);
+}
+
+[slot="drawer"]:is(header, footer) {
+  display: flex;
+  align-items: center;
+  gap: var(--vaadin-gap-s);
+  padding: var(--vaadin-padding-s) var(--vaadin-padding-m);
+  min-height: 3.5rem;
+  box-sizing: border-box;
+}
+
+[slot="drawer"]:is(header, footer):is(:empty) {
+  display: none;
+}
