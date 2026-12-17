@@ -136,10 +136,9 @@
         </dependency>
 
         <dependency>
-            <!-- Not yet released, from the Central snapshot repository -->
             <groupId>in.virit</groupId>
             <artifactId>bottom-sheet</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
+            <version>1.0.0</version>
         </dependency>
 
         <dependency>
@@ -172,13 +171,6 @@
         <repository>
             <id>Vaadin Directory</id>
             <url>https://maven.vaadin.com/vaadin-addons</url>
-        </repository>
-        <!-- Snapshot builds of add-ons not yet released, e.g. bottom-sheet -->
-        <repository>
-            <id>central-snapshots</id>
-            <url>https://central.sonatype.com/repository/maven-snapshots/</url>
-            <releases><enabled>false</enabled></releases>
-            <snapshots><enabled>true</enabled></snapshots>
         </repository>
         <repository>
             <id>maven_central</id>
