@@ -1,33 +1,36 @@
 package org.example.views.bottomsheet;
 
-import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.textfield.EmailField;
-import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.data.binder.Binder;
-import com.vaadin.flow.data.binder.ValidationException;
 import com.vaadin.flow.router.Route;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Past;
 import org.vaadin.addons.bottomsheet.ResponsiveDetailLayout;
 import org.example.Addon;
 import org.example.DefaultLayout;
 import org.vaadin.firitin.appframework.MenuItem;
+import org.vaadin.firitin.components.datepicker.VDatePicker;
+import org.vaadin.firitin.components.textfield.VEmailField;
+import org.vaadin.firitin.components.textfield.VTextField;
+import org.vaadin.firitin.form.BeanValidationForm;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
  * A Grid and the details of the selected row: next to the grid on a wide
  * screen, in a bottom sheet on a phone. On a phone, the Grid also hides
- * some columns. The detail header has Cancel and Save buttons instead of the
- * default close button: Save writes the form to the list and refreshes the Grid.
+ * some columns. The detail header has the Cancel and Save buttons of Viritin's
+ * BeanValidationForm instead of the default close button: Save is enabled only
+ * when there are valid changes, and it writes them to the list and refreshes
+ * the Grid.
  */
 @Route(layout = DefaultLayout.class)
 @MenuItem(title = "Grid with details", icon = VaadinIcon.GRID, parent = BottomSheetMenuGroup.class, order = 2)
@@ -44,13 +47,12 @@ public class ContactsView extends ResponsiveDetailLayout {
         setDetailWidth("360px");
         // no X button or swipe to dismiss: leave the form with Cancel or Save
         setDetailDismissible(false);
-        setDetailHeaderComponents(
-                new Button("Cancel", e -> grid.deselectAll()) {{
-                    addThemeVariants(ButtonVariant.TERTIARY);
-                }},
-                new Button("Save", e -> save()) {{
-                    addThemeVariants(ButtonVariant.PRIMARY);
-                }});
+        form.setSavedHandler(edited -> {
+            grid.replace(grid.asSingleSelect().getValue(), edited);
+            grid.deselectAll();
+        });
+        form.setResetHandler(contact -> grid.deselectAll());
+        setDetailHeaderComponents(form.getResetButton(), form.getSaveButton());
         closeDetail();
 
         grid.asSingleSelect().addValueChangeListener(e -> {
@@ -58,7 +60,7 @@ public class ContactsView extends ResponsiveDetailLayout {
             if (contact == null) {
                 closeDetail();
             } else {
-                form.setContact(contact);
+                form.setEntity(contact);
                 setDetailTitle(contact.name());
                 setDetailSubtitle(contact.role() + " · " + contact.country());
                 openDetail();
@@ -66,13 +68,6 @@ public class ContactsView extends ResponsiveDetailLayout {
         });
         // fewer columns on a phone
         addModeChangeListener(e -> grid.setCompact(e.getMode() == Mode.BOTTOM_SHEET));
-    }
-
-    private void save() {
-        form.writeContact().ifPresent(edited -> {
-            grid.replace(grid.asSingleSelect().getValue(), edited);
-            grid.deselectAll();
-        });
     }
 
     static class ContactGrid extends Grid<Contact> {
@@ -101,37 +96,31 @@ public class ContactsView extends ResponsiveDetailLayout {
         }
     }
 
-    static class ContactForm extends FormLayout {
-        private final TextField name = new TextField("Name");
-        private final EmailField email = new EmailField("Email");
-        private final TextField country = new TextField("Country");
-        private final TextField role = new TextField("Role");
-        private final DatePicker birthDate = new DatePicker("Birth date");
-        // fields are bound to the record components by name
-        private final Binder<Contact> binder = new Binder<>(Contact.class);
+    static class ContactForm extends BeanValidationForm<Contact> {
+        // bound to the record components by name; Viritin fields send their
+        // values eagerly, so the Save button follows the state of the form
+        private final VTextField name = new VTextField("Name");
+        private final VEmailField email = new VEmailField("Email");
+        private final VTextField country = new VTextField("Country");
+        private final VTextField role = new VTextField("Role");
+        private final VDatePicker birthDate = new VDatePicker("Birth date");
 
         ContactForm() {
-            add(name, email, country, role, birthDate);
-            binder.forField(name).asRequired("Name is required").bind("name");
-            binder.bindInstanceFields(this);
+            super(Contact.class);
+            asSection();
+            getResetButton().addThemeVariants(ButtonVariant.TERTIARY);
         }
 
-        void setContact(Contact contact) {
-            binder.readRecord(contact);
-        }
-
-        /** @return a new record with the edited values, or empty if the input is not valid */
-        Optional<Contact> writeContact() {
-            try {
-                return Optional.of(binder.writeRecord());
-            } catch (ValidationException e) {
-                return Optional.empty();
-            }
+        @Override
+        protected Component createContent() {
+            // no toolbar: its buttons are in the header of the detail
+            return new FormLayout(name, email, country, role, birthDate);
         }
     }
 
-    // public: Binder reads and creates the record by reflection
-    public record Contact(String name, String email, String country, String role, LocalDate birthDate) {
+    // public: the form reads and creates the record by reflection
+    public record Contact(@NotBlank String name, @NotBlank @Email String email, String country, String role,
+                          @Past LocalDate birthDate) {
 
         private static final String[] FIRST = {"Aino", "Eero", "Helmi", "Juhani", "Lea", "Mikko", "Noora", "Pekka", "Sanna", "Ville"};
         private static final String[] LAST = {"Korhonen", "Virtanen", "Mäkinen", "Nieminen", "Hämäläinen", "Laine"};
